@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Amazon Gaming Hub</title>
+<style>
+body{font-family:sans-serif;background:#111;color:#fff;padding:15px}
+input,button{width:100%;padding:12px;margin:5px 0;border-radius:8px;border:none}
+button{background:#f5c518;color:#000;font-weight:bold}
+.card{background:#222;padding:15px;border-radius:10px;margin:10px 0}
+</style>
+</head>
+<body>
+<h1>Amazon Gaming Hub 🎮</h1>
+<div id="auth" class="card">
+<h3>Register / Login</h3>
+<input id="name" placeholder="Gamer Name">
+<input id="email" placeholder="Email">
+<input id="pass" type="password" placeholder="Password 8+ chars">
+<button onclick="reg()">Register</button>
+<button onclick="login()">Login</button>
+</div>
+<div id="dash" class="card" style="display:none">
+<h3 id="welcome"></h3>
+<p id="bal"></p>
+<button onclick="claim()">Claim Daily XP</button>
+<h4>Deposit (EcoCash)</h4>
+<input id="depAmt" placeholder="Amount e.g 2">
+<input id="depRef" placeholder="EcoCash Ref Code">
+<button onclick="dep()">Request Deposit</button>
+<h4>Join Cup</h4>
+<div id="tours"></div>
+<h4>My Matches</h4>
+<div id="matches"></div>
+<button onclick="logout()">Logout</button>
+</div>
+<script>
+let token=localStorage.getItem('token')||'';
+async function api(p,b){let r=await fetch(p,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify(b||{})});let j=await r.json();if(j.error)alert(j.error);return j}
+async function reg(){let j=await api('/api/register',{email:email.value,name:name.value,pass:pass.value});if(j.token){token=j.token;localStorage.setItem('token',token);load()}}
+async function login(){let j=await api('/api/login',{email:email.value,pass:pass.value});if(j.token){token=j.token;localStorage.setItem('token',token);load()}}
+async function load(){let r=await fetch('/api/state',{headers:{Authorization:'Bearer '+token}});let j=await r.json();if(j.error){return}document.getElementById('auth').style.display='none';document.getElementById('dash').style.display='block';document.getElementById('welcome').innerText='Hi '+j.user.name+' | Plan: '+j.user.plan;document.getElementById('bal').innerText='Balance: $'+(j.user.bal/100)+' | Winnings: $'+(j.user.win/100)+' | XP: '+j.user.xp;document.getElementById('tours').innerHTML=j.tours.map(t=>`<div>${t.title} - $${t.fee/100} - ${t.count}/${t.max} <button onclick="join(${t.id})">Join</button></div>`).join('');document.getElementById('matches').innerHTML=j.matches.map(m=>`<div>${m.title} vs ${m.opp} <button onclick="report(${m.id})">Report</button></div>`).join('')}
+async function claim(){await api('/api/xp/claim');load()}
+async function dep(){await api('/api/deposit',{amount:depAmt.value,ref:depRef.value});alert('Deposit requested. Owner will approve.');load()}
+async function join(id){await api('/api/join/'+id);load()}
+async function report(id){let me=prompt('Your goals?');let op=prompt('Opponent goals?');await api('/api/report/'+id,{me:+me,opp:+op});load()}
+function logout(){localStorage.removeItem('token');location.reload()}
+if(token)load();
+</script>
+</body>
+</html>
