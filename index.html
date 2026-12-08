@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html><head><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Amazon Gaming Hub</title>
+<style>
+body{margin:0;background:#0b0f14;color:#fff;font-family:Arial;text-align:center}
+.top{background:#00a651;padding:14px;font-weight:bold;font-size:22px}
+.banner{background:linear-gradient(90deg,#ffcc00,#ff6600);color:#000;padding:12px;font-weight:bold;margin:10px;border-radius:10px}
+.card{background:#151c26;padding:14px;margin:10px;border-radius:12px}
+button{background:#00a651;color:#fff;border:0;padding:12px 18px;border-radius:10px;font-weight:bold;margin:5px}
+input{padding:11px;border-radius:8px;border:0;width:85%;margin:5px;text-align:center}
+.game{background:#1e2a38;padding:12px;margin:8px;border-radius:10px;display:flex;justify-content:space-between;align-items:center}
+small{color:#aaa}
+</style></head><body>
+<div class="top">🎮 AMAZON GAMING HUB</div>
+<div class="banner">🎉 DEC 2026 FESTIVAL - Get $1.50 FREE on First Login!</div>
+
+<div id="login" class="card">
+<h3>Login / Sign Up</h3>
+<input id="email" placeholder="Email"><br>
+<input id="name" placeholder="Gamer Name"><br>
+<input id="pass" type="password" placeholder="Password"><br>
+<label><input type="checkbox" id="terms"> I accept Terms & Conditions</label><br>
+<p><small>Terms: 18+, Play responsibly. Entry $2, 1st $5, 2nd $3. Withdraw min $5, 10% fee. Deposit to EcoCash 071564671 - Prayers.</small></p>
+<button onclick="login()">LOGIN / REGISTER</button>
+</div>
+
+<div id="main" style="display:none" class="card">
+<h3>Welcome <span id="uname"></span> 👋</h3>
+<p>Balance: $<span id="bal">0</span> | XP: <span id="xp">0</span></p>
+<p>Bonus: $<span id="bonus">1.50</span> <small>(Unlocks at $10 balance)</small></p>
+<button onclick="join()">🏆 JOIN TOURNAMENT - $2</button>
+<p id="lobby">Lobby: <span id="count">1</span>/8 Waiting... <span id="timer"></span></p>
+<button onclick="show('dep')">💰 DEPOSIT</button>
+<button onclick="show('with')">💸 WITHDRAW</button>
+<button onclick="show('xpshop')">⭐ BUY XP</button>
+<div id="dep" style="display:none"><p>Send to EcoCash:<br><b>071564671 - Prayers</b><br>Min $2. Send Ref Code + Amount to owner.</p><input id="depAmt" placeholder="Amount you sent"><button onclick="reqDep()">I HAVE SENT</button></div>
+<div id="with" style="display:none"><input id="withAmt" placeholder="Withdraw Amount Min $5"><button onclick="reqWith()">REQUEST WITHDRAW</button><p><small>10% fee applies</small></p></div>
+<div id="xpshop" style="display:none"><p>$5 = 500 XP</p><button onclick="buyXp()">BUY 500 XP - $5</button></div>
+</div>
+
+<div class="card"><h3>🔥 GAMES</h3>
+<div class="game"><span>🚇 Subway Surfers</span><a href="subway.html"><button>PLAY</button></a></div>
+<div class="game"><span>🚗 Dr Driving</span><button onclick="alert('Dr Driving coming soon!')">PLAY</button></div>
+<div class="game"><span>⚽ eFootball</span><button onclick="alert('eFootball coming soon!')">PLAY</button></div>
+<div class="game"><span>✈️ Aviator</span><button onclick="alert('Aviator coming soon!')">PLAY</button></div>
+</div>
+<p><small>Owner Admin: <a href="admin.html" style="color:#555">admin</a></small></p>
+<script>
+let u=JSON.parse(localStorage.getItem('user')||'null');
+function save(){localStorage.setItem('user',JSON.stringify(u))}
+if(u){showMain()}
+function login(){let e=document.getElementById('email').value,n=document.getElementById('name').value,p=document.getElementById('pass').value;if(!e||!n||!p)return alert('Fill all fields');if(!document.getElementById('terms').checked)return alert('Accept Terms first');if(!u){u={email:e,name:n,bal:1.5,xp:0,bonus:1.5,first:true};alert('Welcome! $1.50 Bonus Added!')}else{u.name=n}save();showMain()}
+function showMain(){document.getElementById('login').style.display='none';document.getElementById('main').style.display='block';document.getElementById('uname').innerText=u.name;upd()}
+function upd(){document.getElementById('bal').innerText=u.bal.toFixed(2);document.getElementById('xp').innerText=u.xp;save()}
+function show(id){let d=document.getElementById(id);d.style.display=d.style.display=='none'?'block':'none'}
+function reqDep(){let a=parseFloat(document.getElementById('depAmt').value);if(!a||a<2)return alert('Min deposit $2');alert('Request sent to Owner Prayers 071564671. Owner will top up you soon. Ref: '+u.name);let reqs=JSON.parse(localStorage.getItem('reqs')||'[]');reqs.push({type:'DEPOSIT',name:u.name,amt:a,time:new Date().toLocaleString()});localStorage.setItem('reqs',JSON.stringify(reqs))}
+function reqWith(){let a=parseFloat(document.getElementById('withAmt').value);if(!a||a<5)return alert('Min withdraw $5');if(a>u.bal)return alert('Not enough balance');alert('Withdraw request sent. You will receive $'+(a*0.9).toFixed(2)+' after 10% fee.');let reqs=JSON.parse(localStorage.getItem('reqs')||'[]');reqs.push({type:'WITHDRAW',name:u.name,amt:a,time:new Date().toLocaleString()});localStorage.setItem('reqs',JSON.stringify(reqs))}
+function buyXp(){if(u.bal<5)return alert('Need $5 balance. Deposit first.');u.bal-=5;u.xp+=500;upd();alert('You got 500 XP!')}
+let c=1;function join(){if(u.bal<2)return alert('Need $2 to join. Deposit first.');u.bal-=2;upd();c++;if(c>8)c=8;document.getElementById('count').innerText=c;let t=180;let iv=setInterval(()=>{t--;document.getElementById('timer').innerText='Starting in '+Math.floor(t/60)+':'+(t%60<10?'0':'')+t%60;if(t<=0){clearInterval(iv);alert('Tournament Starting NOW! Good Luck!')}},1000);alert('Joined! Waiting for others...')}
+</script></body></html>
